@@ -4,7 +4,7 @@ extends Node
 # la stessa partita"). Controlla che:
 #   1 "Avvia" apra la scelta (partita a caso / col seme); il campo accetti solo cifre e
 #     "Gioca" resti spento senza un seme valido (vuoto, 0, fuori misura);
-#   2 lo stesso seme ridia la STESSA partita (chiavi, siti, disco) e un altro seme no;
+#   2 lo stesso seme ridia la STESSA partita (chiavi e dove stanno, siti, disco) e un altro no;
 #   3 "Gioca" faccia partire la partita col seme scritto.
 #   & $godot --headless --path $proj res://tests/seme_menu_test.tscn
 
@@ -37,6 +37,7 @@ func _ready() -> void:
 			% [pulito, scelto, zero, troppo, str(spento_vuoto), str(acceso)])
 
 	var a := _partita(4242)
+	print("   dove stanno le chiavi (seme 4242): ", GameManager.key_hints)
 	var b := _partita(4242)
 	var c := _partita(4243)
 	_check("STESSO_SEME_STESSA_PARTITA", a == b and a != c, "%s / %s / %s" % [a, b, c])
@@ -53,10 +54,12 @@ func _ready() -> void:
 		print("RISULTATO: FAIL -> " + ", ".join(_fails))
 	get_tree().quit(0 if _fails.is_empty() else 1)
 
-# Quello che rende una partita quella: le chiavi, i siti della serata, il disco.
+# Quello che rende una partita quella: le chiavi, DOVE stanno (foto, punto e ricetta, file,
+# pagina: le righe del pannello F12), i siti della serata, il disco.
 func _partita(seme: int) -> String:
 	GameManager.start_new_run(seme)
-	return "%s|%s|%s" % [str(GameManager.keys), str(WebRuntime.sites()), JSON.stringify(_nomi(VFS.get_root()))]
+	return "%s|%s|%s|%s" % [str(GameManager.keys), str(GameManager.key_hints), str(WebRuntime.sites()),
+			JSON.stringify(_nomi(VFS.get_root()))]
 
 func _nomi(n: Dictionary) -> Array:
 	var out: Array = [str(n.get("name", ""))]
