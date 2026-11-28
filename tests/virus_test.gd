@@ -687,6 +687,22 @@ func _prova_stupido() -> void:
 			"la X di una finestra in movimento si preme ma non chiude")
 	s._ignorate = 0.0                        # di nuovo come in gioco: il prossimo controllo lo prova
 
+	# piu' facili da chiudere (proprietario, 28/11/2026): la X prende il clic anche qualche
+	# pixel FUORI dal suo disegno
+	var facile: OSWindow = s.vive()[0]
+	for w in s._vel.keys():
+		s._vel.erase(w)
+	_os.focus_window(facile)
+	await get_tree().process_frame
+	var r: Rect2 = facile._btn_close.get_global_rect()
+	var accanto := Vector2(r.end.x + 5.0, r.get_center().y)     # fisso, non dalla costante: il sabotaggio deve vedersi
+	_premi_mouse(accanto, true)
+	await get_tree().process_frame
+	_premi_mouse(accanto, false)
+	await _frame(2)
+	_check("X_PIU_GRANDE", not is_instance_valid(facile),
+			"un clic %.0f px a destra della X non chiude la finestra del virus" % (accanto.x - r.end.x))
+
 	var posizioni := {}
 	for w in s._vel.keys():
 		posizioni[w] = (w as OSWindow).position

@@ -545,7 +545,8 @@ screen coordinates into the room must use `schermo_a_os()`.
   window, three title buttons but "minimize" disabled - a real
   click on it and the taskbar button both leave it up, while a
   normal window keeps its own - focus taken
-  from Notepad, more arrive when left alone), the X closes a window
+  from Notepad, more arrive when left alone), X_PIU_GRANDE (a click a few px
+  outside the X still closes), the X closes a window
   that is MOVING (press, half a second at 500 px/s, release on the
   same spot), closing spawns more but never past the caps, it ENDS,
   and power-off closes it for good. BLUE SCREEN: on top, blue IN

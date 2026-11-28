@@ -8,6 +8,7 @@ signal title_changed(win)
 
 const BORDER := 4
 const TITLE_H := 30
+const MARGINE_X_VIRUS := 7.0     # px invisibili attorno alla X delle finestre "in cima" (YouAreStupid)
 const RESIZE_MARGIN := 8     # spessore del bordo "afferrabile" per ridimensionare
 const RESIZE_CORNER := 24    # vicino agli angoli la zona di presa si allarga (resize diagonale)
 
@@ -388,6 +389,7 @@ func occupata() -> bool:
 func blocca_in_cima() -> void:
 	sempre_in_cima = true
 	_btn_min.disabilitato = true
+	_btn_close.margine = MARGINE_X_VIRUS
 
 func is_maximized() -> bool:
 	return _maximized

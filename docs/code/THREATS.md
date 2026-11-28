@@ -402,7 +402,7 @@ under 1 Hz, no strobe), QUOTA_VAGANTI of them bouncing inside the
 usable area (left alone while dragged/resized/maximized:
 OSWindow.occupata / is_maximized), and closing one sometimes
 spawns 1-2 more - like the real "You are an idiot". Two caps make
-it always END: MAX_VIVE 9 open at once, MAX_TOTALE 16 in all.
+it always END: MAX_VIVE 9 open at once, MAX_TOTALE 12 in all.
 Spawns wait while the desktop is not free, and power_off closes
 them all without respawns (the respawn is queued, and by then the
 PC is off). It CANNOT BE IGNORED (owner, 2026-10-18): the windows
@@ -422,6 +422,14 @@ while one of its title-bar buttons is held (OSWindow.occupata ->
 GlyphButton.premuto): a button fires on RELEASE only if the mouse
 is still over it, so on a window sliding away the X visibly
 pressed and did nothing (owner's report).
+EASIER TO CLOSE (owner, 2026-11-28: "rendere un po' piu' facile
+chiudere"; Fitts' law: target size drives errors more than distance,
+and errors grow with a moving target's speed): the X takes a click
+OSWindow.MARGINE_X_VIRUS 7 px around its drawing (GlyphButton.margine,
+via _has_point; set by blocca_in_cima, the look stays Win95), speed
+80-140 px/s (was 120-210), PROB_FIGLI 0.4
+(was 0.55), MAX_TOTALE 12 (was 16). Tried and dropped by the owner: a
+bouncer slowing down under the mouse ("meglio" without).
 
 ### `scripts/os/schermo_blu.gd`
 

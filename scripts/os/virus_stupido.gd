@@ -25,12 +25,15 @@ signal finito
 const PRIMA_ONDATA := 5          # finestre aperte all'inizio, una dopo l'altra
 const PASSO_ONDATA := 0.35       # secondi fra una e l'altra
 const MAX_VIVE := 9
-const MAX_TOTALE := 16
-const PROB_FIGLI := 0.55         # chiudendone una ne nascono 1-2 (finche' c'e' tetto)
+# Piu' facili da chiudere (proprietario, 28/11/2026): erano 16 in tutto, figli al 55%,
+# 120-210 px/s; ora anche la X prende il clic 7 px attorno (OSWindow.MARGINE_X_VIRUS). Provato
+# e scartato: la vagante che rallenta col mouse sopra (proprietario: meglio senza).
+const MAX_TOTALE := 12
+const PROB_FIGLI := 0.4          # chiudendone una ne nascono 1-2 (finche' c'e' tetto)
 const RITARDO_FIGLI := 0.25
 const QUOTA_VAGANTI := 0.4       # quante vagano per lo schermo
-const VEL_MIN := 120.0           # px/s
-const VEL_MAX := 210.0
+const VEL_MIN := 80.0            # px/s
+const VEL_MAX := 140.0
 const LAMPEGGIO := 0.6           # bianco/nero si scambiano ogni 0.6 s: < 1 Hz, niente strobo
 const INSISTENZA := 5.0          # ignorate, ne arriva una in piu' ogni 5 s
 const DIM := Vector2(380, 240)
