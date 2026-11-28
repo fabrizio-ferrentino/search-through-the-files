@@ -245,14 +245,20 @@ THE CHILD, since 2026-11-28, is the OWNER'S OWN ASCII DRAWING (owner,
 in Italian: "voglio sostituire il bambino, sono riuscito a fare una
 cosa del genere ... magari la puoi modificare un po per adattarla al
 tema"), stored in scripts/os/bambino_arte.gd (class_name BambinoArte,
-const RIGHE: 120 rows of 96 columns, ONLY the ramp " .:-=+*#%@", so
+const RIGHE: 137 rows of 96 columns, ONLY the ramp " .:-=+*#%@", so
 never key-shaped text). It is a hanged figure seen from BEHIND, the
 head bowed forward between the shoulders (no face visible), the rope
 going up to a ring at the top. Adapted to the theme on the owner's
 request: the stray background dots left by the conversion were
-removed and the legs shortened (one row in three removed from the
-waist down) for child proportions. The owner's original (137 rows,
-adult proportions) is NOT in the repo. Drawing in apparizione.gd:
+removed, and the HEAD was redrawn (the two black blobs split by the
+rope, each with a light dot, read as a face - owner: "non mi piace
+sto pezzo nero e il pallino bianco"): one round nape with dark messy
+hair, lit from the top left, the rope entering from above, a bit of
+neck going into the collar. The drawing keeps its OWN proportions: a
+first version shortened only the legs for a "child" look, but the
+arms and torso stayed adult and the owner pointed out the proportions
+were wrong ("non era meglio farlo semplicemente piu' piccolo?") -
+its size on screen is what makes it small. Drawing in apparizione.gd:
 ALTEZZA_BAMBINO 0.56 (0.74 at first; owner: "fai il bambino piu'
 piccolo, ora e' troppo grosso"; the feet reach this fraction of the
 usable screen height, the rope starts at the top edge), PUNTI_ARTE 12 (the
