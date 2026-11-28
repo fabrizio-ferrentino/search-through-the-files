@@ -514,13 +514,8 @@ static func _make_photos(rng: RandomNumberGenerator) -> Array:
 
 	photos[idx]["code"] = label
 	var img := _scan_image(photos[idx])
-	var ricetta: Array = []
-	var spot := {}
-	for tentativo in range(30):
-		ricetta = _ricetta(rng)
-		spot = _punto_codice(img, ricetta, rng)
-		if float(spot.get("stacco", 1.0)) >= CODE_STACCO_MIN:
-			break
+	var spot := _ricetta_e_punto(img, rng)
+	var ricetta: Array = spot["ricetta"]
 	photos[idx]["ricetta"] = ricetta
 	photos[idx]["code_uv"] = spot["uv"]
 	photos[idx]["code_base"] = spot["avg"]
@@ -634,29 +629,37 @@ static func ricetta_testo(ricetta: Array) -> String:
 		parti.append("%s %s" % [str(ing["param"]), "up" if int(ing["verso"]) > 0 else "down"])
 	return " + ".join(parti)
 
-# Dove scrivere: fra alcuni punti a caso, quello che A CURSORE SPINTO risalta di piu'
-# (una zona che a quei valori finisce tutta bianca o tutta nera la cancellerebbe), con una
-# preferenza per le zone calme, dove sei caratteri si leggono meglio.
+# Ricetta e punto insieme: si sorteggia una ricetta e il suo punto migliore; se nemmeno quello
+# si legge (stacco sotto CODE_STACCO_MIN) si risorteggia, fino a 30 volte, tenendo il migliore.
+static func _ricetta_e_punto(img: Image, rng: RandomNumberGenerator) -> Dictionary:
+	var meglio := {}
+	for tentativo in range(30):
+		var ricetta := _ricetta(rng)
+		var spot := _punto_codice(img, ricetta, rng)
+		spot["ricetta"] = ricetta
+		if meglio.is_empty() or float(spot.get("stacco", 1.0)) > float(meglio.get("stacco", 1.0)):
+			meglio = spot
+		if float(spot.get("stacco", 1.0)) >= CODE_STACCO_MIN:
+			break
+	return meglio
+
+# Dove scrivere: fra alcuni punti a caso, quello che A CURSORE SPINTO si legge meglio sul fondo
+# vero (_leggibilita: una zona che a quei valori finisce tutta bianca o tutta nera, o un fondo
+# a puntini, la cancellerebbe).
 static func _punto_codice(img: Image, ricetta: Array, rng: RandomNumberGenerator) -> Dictionary:
 	var meglio := {"uv": Vector2(0.5, 0.5), "avg": Color(0.5, 0.5, 0.5)}
 	if img == null:
 		return meglio
-	var v := ImageViewerApp.valori_ricetta(ricetta)
 	var dim := Vector2(img.get_size())
 	var box_dim := Vector2i(int(dim.x * 0.22), int(dim.y * 0.14))
 	var punteggio := -INF
 	for i in range(12):
 		var uv := Vector2(rng.randf_range(0.2, 0.8), rng.randf_range(0.2, 0.8))
-		var box := Rect2i(Vector2i(uv * dim) - box_dim / 2, box_dim)
-		var st := _box_stats(img, box)
-		var avg: Color = st["avg"]
-		var l: float = (avg.r + avg.g + avg.b) / 3.0
-		var codice: float = clampf(l + ImageViewerApp.verso_migliore(l, ricetta) * ImageViewerApp.CODE_FORZA, 0.0, 1.0)
-		var stacco: float = absf(ImageViewerApp.luma_regolata(codice, v) - ImageViewerApp.luma_regolata(l, v))
-		var p: float = stacco - 0.5 * float(st["sigma"])
-		if p > punteggio:
-			punteggio = p
-			meglio = {"uv": uv, "avg": avg, "stacco": stacco}
+		var st := _box_stats(img, Rect2i(Vector2i(uv * dim) - box_dim / 2, box_dim))
+		var stacco := _leggibilita(st, ricetta)
+		if stacco > punteggio:
+			punteggio = stacco
+			meglio = {"uv": uv, "avg": st["avg"], "stacco": stacco}
 	return meglio
 
 # Colore medio e deviazione standard della luminanza dentro un riquadro (campionati).
@@ -669,6 +672,7 @@ static func _box_stats(img: Image, box: Rect2i) -> Dictionary:
 	var sl := 0.0
 	var sl2 := 0.0
 	var n := 0
+	var lume := PackedFloat32Array()
 	for y in range(box.position.y, box.position.y + box.size.y, campione_y):
 		for x in range(box.position.x, box.position.x + box.size.x, campione_x):
 			var c := img.get_pixel(x, y)
@@ -678,14 +682,38 @@ static func _box_stats(img: Image, box: Rect2i) -> Dictionary:
 			var l := (c.r + c.g + c.b) / 3.0
 			sl += l
 			sl2 += l * l
+			lume.append(l)
 			n += 1
 	if n == 0:
-		return {"avg": Color(0.5, 0.5, 0.5), "sigma": 0.0}
+		return {"avg": Color(0.5, 0.5, 0.5), "sigma": 0.0, "lume": PackedFloat32Array([0.5])}
 	var media := sl / float(n)
 	return {
 		"avg": Color(sr / float(n), sg / float(n), sb / float(n)),
 		"sigma": sqrt(maxf(0.0, sl2 / float(n) - media * media)),
+		"lume": lume,
 	}
+
+# Quanto si legge la scritta (un colore solo, dal MEDIO del riquadro) ai valori della ricetta:
+# il suo stacco dal fondo MENO quanto il fondo stesso varia (deviazione standard), tutto misurato
+# DOPO la regolazione. Il solo stacco mentiva: un fondo a puntini bianchi e neri ha medio grigio,
+# la scritta "staccava" ma i suoi bordi sparivano fra quelli dei puntini (clown-makeup, seme 0
+# del laboratorio). Una ricetta che appiattisce il fondo (puntini scuri tutti neri) invece aiuta.
+static func _leggibilita(st: Dictionary, ricetta: Array) -> float:
+	var v := ImageViewerApp.valori_ricetta(ricetta)
+	var avg: Color = st["avg"]
+	var l: float = (avg.r + avg.g + avg.b) / 3.0
+	var codice: float = ImageViewerApp.luma_regolata(
+			clampf(l + ImageViewerApp.verso_migliore(l, ricetta) * ImageViewerApp.CODE_FORZA, 0.0, 1.0), v)
+	var s := 0.0
+	var s2 := 0.0
+	var lume: PackedFloat32Array = st["lume"]
+	for p in lume:
+		var a := ImageViewerApp.luma_regolata(p, v)
+		s += a
+		s2 += a * a
+	var media := s / float(lume.size())
+	var sigma := sqrt(maxf(0.0, s2 / float(lume.size()) - media * media))
+	return absf(codice - media) - sigma
 
 # Immagine della foto ridotta alla MISURA IN CUI il giocatore la vede (il SubViewport del
 # visualizzatore, max CODE_SCAN): analizzare una copia piu' piccola mentirebbe, perche' il

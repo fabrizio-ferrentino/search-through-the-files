@@ -9,8 +9,8 @@ extends Node
 #   D. emerge GRADUALMENTE: cresce senza mai calare spingendo il cursore giusto;
 #   E. nessun cursore SBAGLIATO, da solo e anche in fondo, la fa emergere;
 #   F. ripiego: tre cursori spinti forte la fanno emergere comunque;
-#   G. a cursore spinto la scritta stacca dal fondo abbastanza da leggersi (stima puntuale:
-#      il controllo a schermo vero e' photo_chain_test);
+#   G. a cursore spinto la scritta stacca dal fondo abbastanza da leggersi, pixel per pixel
+#      (stima puntuale: il controllo a schermo vero e' photo_chain_test);
 #   H. la portatrice, i cursori e i versi cambiano fra i semi.
 #
 #   & $godot --headless --path $proj res://tests/photo_key_test.tscn
@@ -119,13 +119,16 @@ func _prova(seme: int) -> void:
 	_si("F_RIPIEGO", ImageViewerApp.rivelazione(ric, forte) > 0.95,
 			"%s: tre cursori in fondo danno solo %.3f" % [tag, ImageViewerApp.rivelazione(ric, forte)])
 
-	# G: lo stacco a cursore spinto
-	var piena := ImageViewerApp.valori_ricetta(ric)
-	var base: Color = foto.get("code_base", Color(0.5, 0.5, 0.5))
-	var l: float = (base.r + base.g + base.b) / 3.0
-	var codice: float = clampf(l + ImageViewerApp.verso_migliore(l, ric) * ImageViewerApp.CODE_FORZA, 0.0, 1.0)
-	var stacco: float = absf(ImageViewerApp.luma_regolata(codice, piena) - ImageViewerApp.luma_regolata(l, piena))
-	_si("G_STACCA", stacco >= OSContent.CODE_STACCO_MIN, "%s: %s stacco %.3f (fondo %.2f)" % [tag, OSContent.ricetta_testo(ric), stacco, l])
+	# G: lo stacco a cursore spinto, sui pixel VERI del fondo sotto la scritta (non sul medio:
+	# un fondo a puntini bianchi e neri ha medio grigio e nasconde una scritta grigia)
+	var img := OSContent._scan_image(foto)
+	if img != null:
+		var dim := Vector2(img.get_size())
+		var box_dim := Vector2i(int(dim.x * 0.22), int(dim.y * 0.14))
+		var uv: Vector2 = foto.get("code_uv", Vector2(0.5, 0.5))
+		var st := OSContent._box_stats(img, Rect2i(Vector2i(uv * dim) - box_dim / 2, box_dim))
+		var stacco := OSContent._leggibilita(st, ric)
+		_si("G_STACCA", stacco >= OSContent.CODE_STACCO_MIN, "%s: %s stacco %.3f a %s" % [tag, OSContent.ricetta_testo(ric), stacco, uv])
 
 # Una riga per caso fallito; il nome finisce nel riepilogo una volta sola.
 func _si(nome: String, ok: bool, perche: String) -> void:

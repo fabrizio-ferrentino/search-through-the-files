@@ -158,12 +158,8 @@ func _nuova_ricetta() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = int(_seme_ric.value) + 1
 	var img := OSContent._scan_image(_nodo)
-	var spot := {}
-	for i in range(30):   # come il gioco: una ricetta che brucia la zona si risorteggia
-		_ricetta = OSContent._ricetta(rng)
-		spot = OSContent._punto_codice(img, _ricetta, rng)
-		if float(spot.get("stacco", 1.0)) >= OSContent.CODE_STACCO_MIN:
-			break
+	var spot := OSContent._ricetta_e_punto(img, rng)   # come il gioco
+	_ricetta = spot["ricetta"]
 	_nodo["ricetta"] = _ricetta
 	_occupato = true
 	_px.value = (spot["uv"] as Vector2).x

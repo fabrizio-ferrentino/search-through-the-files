@@ -268,7 +268,12 @@ screen coordinates into the room must use `schermo_a_os()`.
   its end > 0.95; wrong direction ~0; monotonic and gradual along the travel; every wrong slider
   alone at either end ~0; the fallback with three sliders at the end > 0.95; stand-out >=
   CODE_STACCO_MIN; recipes and carriers vary. Sabotage: forcing the reveal to 1 turns
-  B_A_RIPOSO_ZERO red),
+  B_A_RIPOSO_ZERO red. Check G_STACCA (2026-11-28) recomputes `OSContent._leggibilita` on the real
+  pixels at the code's uv; sabotaged with the old average-only measure it goes red on seeds 5084
+  foggy_pier, 5602 rocking_chair, 5665 basement_corridor_figure).
+  KNOWN PRE-EXISTING ISSUE: photo_chain_test (windowed) fails GRADUALE identically with and without
+  the legibility change: with recipe "detail up" the screen "cuore" is already ~179.6 levels at 40%
+  of the travel vs 179.3 at the end. Not caused by it, not fixed,
 
 - photo_lab.tscn/.gd (NEW 2026-11-27, dev tool, WINDOWED, English UI: the real viewer + a photo
   picker; recipe seed -> slider + direction; "Show the solution" pushes the right slider to its
