@@ -352,7 +352,7 @@ PC off**. As built (`scripts/threats/virus_director.gd`):
   the Jester is peeking (and the Jester waits during the lethal one).
 - **The lethal virus is a ghost that stays** (owner, 2026-10-18 — ONE phase, one rule;
   reworked 2026-11-28: "basta spegnere altrimenti muori"). If you see the ghost it is
-  real, and the PC must be switched off within 10 s (Start ▸ Shut down or the case button),
+  real, and the PC must be switched off within 5 s (it was 10 s until 2026-11-28: "10 secondi sono troppi") (Start ▸ Shut down or the case button),
   or `game_over("virus")`. **The ghost has no false alarms.** It never turns into something
   else; it only grows slowly. Every virus death line says to switch off; the player learns
   the rule from the death line alone ("solo la frase di morte").

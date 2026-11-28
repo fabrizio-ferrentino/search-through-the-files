@@ -5,7 +5,7 @@ extends Node
 # giudicarle a occhio. Per ogni tipo salva:
 #   user://ascii_<tipo>.png      la finestra del gioco (CRT compreso), appena comparso
 #   user://ascii_<tipo>_os.png   lo schermo del PC com'e' disegnato (senza CRT)
-#   user://ascii_<tipo>_vero.png lo stesso a 8 s su 10 (cresciuto)
+#   user://ascii_<tipo>_vero.png lo stesso cresciuto del tutto (a 8 s, oltre VirusMortale.DURATA)
 # Va eseguito A FINESTRA; dopo "--" i tipi (di base bambino occhi):
 #   & $godot --path $proj res://tests/ascii_check.tscn -- bambino
 

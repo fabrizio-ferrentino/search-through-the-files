@@ -221,7 +221,7 @@ sparisci, a slow float. How far he is comes from the director.
 Apparizione (M5, 2026-10-18, owner; reworked 2026-11-28): an APPARITION
 of the curse in the PC. ONE RULE (owner, 2026-11-28, "basta spegnere
 altrimenti muori"): if you see the GHOST - the child or the eyes - it is
-real, switch the PC off within VirusMortale.DURATA 10 s or die. The ghost
+real, switch the PC off within VirusMortale.DURATA 5 s (10 s until 2026-11-28, owner: "10 secondi sono troppi") or die. The ghost
 has NO false alarms. The doubt comes from NUISANCES that do not kill
 (here "buio"; outside this file the blue screen and YouAreStupid). The
 player learns the rule "solo la frase di morte" (the death line is the
@@ -368,7 +368,7 @@ pulisci() puts everything back (layers).
 VirusMortale (M5): the LETHAL virus - now a THIN wrapper: it picks
 a GHOST (Apparizione.scegli, or a given one for tests; it asserts the
 type is in Apparizione.FANTASMI - a nuisance can never be lethal),
-grows it for DURATA 10 s (owner: 25 was too long) and then emits "scaduto" ->
+grows it for DURATA 5 s (owner: 25 was too long, then 10 "sono troppi", 2026-11-28) and then emits "scaduto" ->
 game_over("virus"). Powering off in time (Start > Shut down or the
 case button) saves you: the director calls pulisci(). No phases,
 no red wallpaper, no "non spegnermi" (VIRUS_CURSE_MSG removed from
@@ -454,7 +454,7 @@ foundation for M5. NOT the secret folder any more (see below).
   is inside the PC): the **lethal** one (a **ghost**, `scripts/os/apparizione.gd`: the hanged
   child (detailed black ASCII characters) or two realistic eyes made of characters, on the
   above the windows by default (the wallpaper with the dev switch); it stays and grows - power
-  off within 10 s - Start > Shut down or the case - or `game_over("virus")`; no false alarms,
+  off within 5 s - Start > Shut down or the case - or `game_over("virus")`; no false alarms,
   owner 2026-11-28 "basta spegnere altrimenti muori"). Alone every 3-5 min comes a
   **nuisance**, the screen going dark and flickering for 2-2.5 s (blood, shaking windows and the
   wrong clock were removed 2026-11-28, "cancellali tutti lascia solo il buio"), **YouAreStupid** (a burst of bouncing smiley windows that

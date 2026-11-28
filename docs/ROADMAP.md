@@ -175,7 +175,7 @@ Threat *inside* the machine + atmosphere. Viruses per GDD §7.2.
   visuals (flicker, tears, frozen frames, corrupted text). Expose a `glitch(level)`
   entry point. (Foundation already exists in `glitch.gdshader`.)
 - [x] **Shutdown-or-die virus.** (2026-10-18, `virus_mortale.gd` + `apparizione.gd`) One
-  phase: a **ghost** (the child or the eyes) that **stays** — power off within 10 s (Start >
+  phase: a **ghost** (the child or the eyes) that **stays** — power off within 5 s (Start >
   Shut down or the case) or → `game_over("virus")`. **Reworked 2026-11-28** (owner: "basta
   spegnere altrimenti muori"): the ghost has no false alarms; blood, shaking windows and the
   wrong clock were deleted ("cancellali tutti lascia solo il buio"); only the darkness stays,

@@ -13,7 +13,7 @@ extends Node
 
 signal scaduto
 
-const DURATA := 10.0      # proprietario: 25 s erano troppi
+const DURATA := 5.0       # proprietario: 25 s erano troppi, poi 10 (28/11/2026: "10 secondi sono troppi")
 
 var _os: OSDesktop = null
 var _t := 0.0
