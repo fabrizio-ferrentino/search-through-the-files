@@ -89,7 +89,7 @@ scripts/
     gif_decoder, web_effetti, midi, midi_synth   page GIFs, marquee/blink, MIDI music (GDScript synth)
     web_runtime, web_anchor   run's sites, portal, keys 2 and 3;  catalogo_siti.gd = the 39 sites
     app_file_explorer, app_notepad, app_image_viewer   the other apps
-    apparizione (ghost child/eyes + darkness nuisance), virus_mortale, virus_stupido, schermo_blu   PC threats
+    apparizione (ghost child/eyes + darkness nuisance; bambino_arte.gd = the child's ASCII drawing), virus_mortale, virus_stupido, schermo_blu   PC threats
     audio_pc.gd            audio bus "PC": tray volume/mute, sound from the desk in the room
     secret_glitch.gd       the secret folder's glitch
     crt / adjust / glitch / secret_glitch .gdshader

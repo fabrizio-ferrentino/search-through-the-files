@@ -279,8 +279,8 @@ AudioPC (scripts/os/audio_pc.gd, see OS.md) from the tray speaker. They are
 session-wide and NOT reset by start_new_run: whoever muted does not want the
 sound back next game. Not saved to disk.
 
-Ghost placement (2026-11-28, dev switch): `fantasma_sopra_finestre` (false at start), read by
-Apparizione: false = the ghost goes on the wallpaper, true = above the windows. Toggled by the F12
+Ghost placement (2026-11-28, dev switch): `fantasma_sopra_finestre` (TRUE at start since the owner's "fallo sopra le finestre", 2026-11-28; it was false earlier that day), read by
+Apparizione: true = the ghost goes above the windows (default), false = on the wallpaper. Toggled by the F12
 Viruses tab ("Ghost above windows"); not reset by start_new_run, not saved.
 
 Notepad Word Wrap (2026-11-20): `np_a_capo` (false at start), the Word Wrap choice of Notepad

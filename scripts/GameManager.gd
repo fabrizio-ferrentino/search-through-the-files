@@ -47,10 +47,10 @@ var run_active := false
 # F8 = quelle del PC (VirusDirector: niente virus, il conto si ferma).
 var room_threats_enabled := true
 var pc_threats_enabled := true
-# DEV-ONLY (F12): il fantasma del PC (bambino o occhi) compare SOPRA le finestre invece che
-# sulla carta da parati. Il proprietario preferisce lo sfondo (un po' di difficolta') ma vuole
-# provare tutti e due nei playtest (28/11/2026).
-var fantasma_sopra_finestre := false
+# Il fantasma del PC (bambino o occhi) compare SOPRA le finestre (proprietario, 28/11/2026:
+# "fallo sopra le finestre"; prima stava sulla carta da parati, sotto le finestre, e con un
+# browser ingrandito non si vedeva). L'interruttore F12 lo rimette sullo sfondo per confronto.
+var fantasma_sopra_finestre := true
 
 # DEV-ONLY. Dove e' finita ogni chiave: lo riempiono i generatori dei contenuti
 # mentre le piazzano (content.gd, web_runtime.gd) chiamando note_key(). Serve al

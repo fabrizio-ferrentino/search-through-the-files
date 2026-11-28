@@ -231,52 +231,87 @@ the same". TIPI = ["bambino", "occhi", "buio"]; FANTASMI = ["bambino",
 "occhi"] (the lethal ones; PESI aligned with FANTASMI, 1.0 each for now);
 scegli() picks a ghost. PICCOLE and grave() are gone. WHERE (owner:
 "proviamo sopra le finestre ma preferirei come adesso, diamo un po di
-difficolta"): the ghost layer goes on the WALLPAPER by default
-(OSDesktop.sopra_sfondo: under icons and windows, on purpose, a little
-difficulty); with the dev switch GameManager.fantasma_sopra_finestre
-(default false, F12 Viruses tab "Ghost above windows") it goes ABOVE the
-windows (OSDesktop.sopra_finestre: under taskbar, Start menu and dialogs,
-so Start > Shut down stays clean) - the two placements are to be compared
-in playtests. The two GHOSTS - "bambino" (the curse SHOWS
-ITSELF as a child with a noose - GDD §2b - MADE OF BLACK ASCII
-CHARACTERS since 2026-10-19 (owner, from a video of ASCII art),
-~470 px tall (SCALA_BAMBINO 1.35), hanging near the right edge of
-the wallpaper: a BOY (the curse is male - owner) whose TRUE
-outline - child proportions, messy short hair, ears, sleeves,
-shorts, thumbs, knees, toes pointing down, the head bent too far,
-arms hanging a little AWAY from the body - is not drawn: each PART
-is filled into a stencil with its own id (_prepara_maschera, a
-scanline fill in _PARTI order, so the arm covers the shirt), and
-_prepara_distanza measures the distance to the edge OF ITS OWN
-PART (chamfer, half resolution), so there are edges INSIDE the
-figure too. _prepara_toni (once, ~30 ms all in) gives every point
-a TONE, i.e. how dark: the MATERIAL (_MATERIALE: hair 1.0, shorts
-0.88, shirt and sleeves 0.68, PELLE 0.42 - the face is skin only,
-never features), darker toward the edge and on the side away from
-LUCE (upper left), a full dark line where a part ends or covers
-another (shirt hem on the shorts, sleeve on the shirt) and on the
-_PIEGHE (collar, folds from the armpits and at the bottom of the
-shirt, the shorts seam, the knees) - DETAILED like the eyes. The
-FIXED text grid (_componi_ascii, 4 samples per cell, every
-ASCII_PASSO 0.09 s, ~6 ms) gives each cell the ASCII_RAMPA
-" .:-=+*#%@" character of its tone, in Cousine BOLD 9 (8 banded
-through the CRT, 10 lost detail), C_BAMBINO near black. The grid
-stays still while he sways and turns under it, so the characters
-change and the edge "fizzes"; the rope is a column of ")("; a few
-faint ASCII_SPARSI symbols float around him (more as the real one
-grows). History, so it does not come back (owner, 2026-10-18/19):
-the first silhouette, made of round shapes, "was ridiculous"; a
-realistic figure in COLOUR (a girl in a nightgown - "looks like a
-woman" - then a boy from behind in a T-shirt) "is not scary"; the
-solid dark silhouette was "not perfect yet"; ASCII with a pool of
-darkness behind - "non mi piace", no halo; WHITE characters
-"si vede poco", even with a black outline per character; so: black
-characters, detailed. Never a face, never graphic. Everything sits
-in a CanvasGroup that fades as a whole.
-res://assets/textures/virus/bambino.png, if present, becomes the
-STENCIL (its alpha)), "occhi" (two REALISTIC eyes MADE OF
-CHARACTERS on the same small grid, OCCHIO_A 110 px half-width
-each: _tono_occhio computes a real eye - upper and lower lid, a
+difficolta"; then, 2026-11-28, owner: "fallo sopra le finestre"): the
+ghost layer goes ABOVE the windows by default (GameManager.
+fantasma_sopra_finestre = true; OSDesktop.sopra_finestre: above
+window_layer, under taskbar, Start menu and dialogs, so Start > Shut
+down stays reachable). The F12 Viruses switch "Ghost above windows:
+ON/OFF" stays only to compare with the old placement, the WALLPAPER
+(OSDesktop.sopra_sfondo: under icons and windows, "a little
+difficulty"). Earlier the same day the default was the wallpaper: it
+was flipped on the owner's word. The two GHOSTS - "bambino" (the curse SHOWS
+ITSELF as a child with a noose - GDD §2b) and "occhi" are below.
+THE CHILD, since 2026-11-28, is the OWNER'S OWN ASCII DRAWING (owner,
+in Italian: "voglio sostituire il bambino, sono riuscito a fare una
+cosa del genere ... magari la puoi modificare un po per adattarla al
+tema"), stored in scripts/os/bambino_arte.gd (class_name BambinoArte,
+const RIGHE: 120 rows of 96 columns, ONLY the ramp " .:-=+*#%@", so
+never key-shaped text). It is a hanged figure seen from BEHIND, the
+head bowed forward between the shoulders (no face visible), the rope
+going up to a ring at the top. Adapted to the theme on the owner's
+request: the stray background dots left by the conversion were
+removed and the legs shortened (one row in three removed from the
+waist down) for child proportions. The owner's original (137 rows,
+adult proportions) is NOT in the repo. Drawing in apparizione.gd:
+ALTEZZA_BAMBINO 0.56 (0.74 at first; owner: "fai il bambino piu'
+piccolo, ora e' troppo grosso"; the feet reach this fraction of the
+usable screen height, the rope starts at the top edge), PUNTI_ARTE 12 (the
+characters are drawn at this size, then the node is scaled down; rows
+are twice the character width, the proportion the drawing was made
+for), INCHIOSTRO 1.4 (each character is drawn 40% bigger than its
+cell so it touches its neighbours: at exact size the scaled drawing
+looked grey). _prepara_bambino(area) measures it and puts the rope
+near the right edge (0.80-0.86 of the width) keeping the whole
+drawing on screen. The drawing is TWO nodes: the ROPE (_corda_nodo,
+the rows above _riga_collo, the first row with more than 10 full
+marks) and the BODY (_ascii_nodo, from _riga_collo down), each drawn
+ONCE by _disegna_righe(nodo, r0, r1), char by char (draw_char at its
+column). MOTION = a hanging-body pendulum, _angoli(): the rope swings
+around its top at PENDOLO_W 2.3 rad/s (period ~2.7 s) with PENDOLO_A
+0.012 rad, the amplitude slowly varying (0.65-1.0, a slow sine with
+a random _fase per appearance) and growing with intensita (x2.8 in
+the real one at the end); the body hangs from the neck point
+(_colonna_collo, which moves with the rope) and follows with a lag
+(RITARDO_CORPO 1.1 rad of phase, 45% of the amplitude), bending
+slightly at the neck. _posa_corda(angolo), _posa_corpo(angoli),
+_metti_in_posa() (every frame, from avanza); _posa_bambino() = the
+rope pose. Static helpers _segni(riga) and _centro_segni(riga,
+se_vuota). punto_arte(col, row) gives a drawing point on the PC
+screen (the tests use it): the rope pose above the neck row, the body
+pose below. REJECTED 2026-11-28 (owner: "non mi piace l'animazione di
+quando si gira, sembra un'immagine piatta in 2d che rotea, mi
+piacerebbe fosse piu' reale quando si muove"): the slow "turning"
+(x scale 0.82-1.0 of the whole drawing, one node); it is gone, the
+two-part pendulum replaced it. Black (C_BAMBINO), inside
+the "Figura" CanvasGroup that fades in as a whole. Cost: setup ~2 ms,
+no recomposing (only the two node transforms move per frame). History, so it does not
+come back: the child used to be BUILT IN CODE (about 1000 lines in
+apparizione.gd: contours per part, a stencil, distance and tone
+pipeline, a fixed grid recomposed every 0.09 s, ~14 ms). The owner
+(2026-10-18/19) found the first round silhouette "ridiculous", a
+realistic COLOUR figure "not scary", the solid silhouette "not
+perfect yet", ASCII over a pool of darkness "non mi piace", white
+characters "si vede poco". The built black-ASCII boy (2026-10-19)
+"pare una bambola" (looks like a doll), and on 2026-11-28 a MORE
+DETAILED version (bigger, stretched neck, oriented | / - \ outline
+characters from online research, a rope jerk) was "bruttissimo" and
+reverted. All of that code was deleted when the owner's drawing came;
+do NOT rebuild a procedural child without asking the owner. Never a
+face, never graphic. The old optional res://assets/textures/virus/
+bambino.png stencil is gone with it. "occhi" (two REALISTIC eyes MADE OF
+CHARACTERS on the same small grid, OCCHIO_A 150 px half-width
+each (110 before 2026-11-28, 66 before that), OCCHIO_B 60 (was 44),
+OCCHIO_DISTANZA 205 (was 150), alpha min 0.75 (was 0.55: more
+contrast); red capillaries in the white (C_VENA, _vena()), more as
+intensita grows; the second pair (in the real one) is placed away
+from the first: _aggiungi_occhi tries 12 spots and keeps the
+farthest. The eyes use their OWN ramp RAMPA_OCCHI = " .`',:;~-=+*%#&@"
+(16 levels of "full" symbols, no digits so never key-shaped), and
+since 2026-11-28 ("ottimizza") their composition samples the cell
+CORNERS shared by four cells: ~26 -> ~8 ms per recomposition with two
+pairs (tests/ascii_check). The eyes keep ASCII_FONT / ASCII_PUNTI /
+ASCII_RIGA / ASCII_PASSO; _misura_cella is now only for them.
+_tono_occhio computes a real eye - upper and lower lid, a
 thick lash line, a few lashes curving out, the lid crease, a
 shaded sclera (darker at the corners and under the upper lid), a
 DARK iris with radial fibres and a darker rim, the pupil (it
@@ -345,10 +380,11 @@ You never pressed it.", 3 "It only stays while the PC is on.", 4 "You
 could have switched it off. You kept reading."; 1 unchanged). It
 lives INSIDE the OS, so the 3D monitor shows it too, and does not use
 glitch.gdshader (the corridor enemy's warning). Known risk, accepted
-by the owner: a ghost on the wallpaper (the default) hidden behind a
-maximized window may go unseen ("diamo un po di difficolta"). It is
-now addressed by the dev switch GameManager.fantasma_sopra_finestre
-(ghost above the windows); the default stays the wallpaper on purpose.
+by the owner: a ghost on the wallpaper hidden behind a maximized
+window may go unseen ("diamo un po di difficolta"). Since 2026-11-28
+the default is ABOVE the windows (GameManager.fantasma_sopra_finestre
+= true, owner "fallo sopra le finestre"), so this no longer applies
+by default; the switch is kept to compare with the wallpaper.
 Raise DURATA if it proves unfair.
 
 ### `scripts/os/virus_stupido.gd`
@@ -417,7 +453,7 @@ foundation for M5. NOT the secret folder any more (see below).
   and one at a time (first after 3 min of PC on, then every 2-4 min; only while the player
   is inside the PC): the **lethal** one (a **ghost**, `scripts/os/apparizione.gd`: the hanged
   child (detailed black ASCII characters) or two realistic eyes made of characters, on the
-  wallpaper by default or above the windows with the dev switch; it stays and grows - power
+  above the windows by default (the wallpaper with the dev switch); it stays and grows - power
   off within 10 s - Start > Shut down or the case - or `game_over("virus")`; no false alarms,
   owner 2026-11-28 "basta spegnere altrimenti muori"). Alone every 3-5 min comes a
   **nuisance**, the screen going dark and flickering for 2-2.5 s (blood, shaking windows and the

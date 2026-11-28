@@ -110,7 +110,7 @@ func _ready() -> void:
 		var b := p.riga_apparizione(t)
 		if b.size() != 1 or (b[0] as Button).text != "REAL":
 			mancano.append(t)
-	for nome in ["Lethal (random)", "Nuisance: darkness", "Ghost above windows: OFF", "YouAreStupid", "Blue screen", "Stop current", "Jester: peek now",
+	for nome in ["Lethal (random)", "Nuisance: darkness", "Ghost above windows: ON", "YouAreStupid", "Blue screen", "Stop current", "Jester: peek now",
 			"HaloMan: peek now", "Peek: send away", "Ghosty: come now", "Ghosty: go away",
 			"Boot to desktop"]:
 		if p.pulsante(nome) == null:

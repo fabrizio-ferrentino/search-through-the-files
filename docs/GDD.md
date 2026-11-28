@@ -59,9 +59,10 @@ the game's texts — write around it.*
   of the one it possesses. Its logic: *"I never had a family, so nobody must have one."*
 - **How the curse shows itself** (owner, 2026-10-18): as a **child with a noose around
   the neck**. The origin is still the young man above; the child is the *form it takes*
-  when it appears. In the game it is one of the PC "apparitions" (§7.2): the dark
-  silhouette of a hanging **boy** (the curse is male), with a true child's outline — never a
-  face, never graphic.
+  when it appears. In the game it is one of the PC "apparitions" (§7.2): a
+  hanging **boy** (the curse is male) — never a face, never graphic. Since 2026-11-28 the
+  drawing is the owner's own ASCII art of a hanged figure seen from behind, head bowed
+  (earlier built-in-code versions were rejected: "pare una bambola").
 - The curse reached this PC, and **Noah's father**. Possessed, the father **killed his
   wife** (Noah's mother) and attacked **Noah's brother**, who was saved by a **neighbour**:
   the neighbour intervened and stopped the father by **killing him**.
@@ -356,13 +357,15 @@ PC off**. As built (`scripts/threats/virus_director.gd`):
   else; it only grows slowly. Every virus death line says to switch off; the player learns
   the rule from the death line alone ("solo la frase di morte").
   - **The ghost** is one of two (owner: keep the child and the eyes): **the child with
-    the noose** (§2b) hanging near the edge of the wallpaper, a boy made of small **black
-    ASCII characters**, detailed like a drawing — darker hair and shorts, lighter skin, shading
-    from one side, lines where the clothes end, a few folds — straight on the wallpaper
+    the noose** (§2b) hanging near the edge of the wallpaper, made of small **black
+    ASCII characters** — since 2026-11-28 the owner's own drawing of a hanged figure seen
+    from behind, head bowed, no face — straight on the screen
     (owner, 2026-10-19: the curse shows itself with the PC's own characters; no halo); or two **realistic eyes**
     made of characters — lids, lashes, iris, pupil, highlight — whose iris follows the
-    cursor. By default it sits on the wallpaper, under icons and windows ("diamo un po di
-    difficolta"); a dev switch (F12) puts it above the windows, to compare in playtests.
+    cursor. By default it sits above the windows (owner, 2026-11-28: "fallo sopra le
+    finestre"; below the taskbar, Start menu and dialogs, so Shut down stays reachable); a dev
+    switch (F12) puts it back on the wallpaper, under icons and windows ("diamo un po di
+    difficolta"), to compare.
   - **Nuisances** (the old false alarms, renamed 2026-11-28): every 3-5 minutes the **whole
     screen goes dark** for 2-2.5 s — Start menu and dialogs included —
     **and flickers like a dying light bulb**: mostly steady, now and then a burst of short drops

@@ -350,7 +350,11 @@ screen coordinates into the room must use `schermo_a_os()`.
   inside the PC. Since 2026-11-28 it shoots only the REAL ghost (no
   false alarms exist): just appeared and grown at 8 s ->
   user://ascii_<type>.png (through the CRT), _os.png (the OS screen)
-  and _vero.png, plus the setup and step times),
+  and _vero.png, plus the setup and step times; 2026-11-28: it is the
+  tool that measured the eyes' corner-sampling optimization - two pairs
+  ~26 -> ~8 ms per recomposition; the child, since it became the
+  owner's drawing (bambino_arte.gd, drawn once), has setup ~2 ms and
+  no step cost - the old procedural child was ~14 ms per step),
 
 - finestra_check.tscn/.gd (dev tool, WINDOWED: the real room
   with threats off, photographed looking LEFT and straight ahead ->
@@ -417,7 +421,7 @@ screen coordinates into the room must use `schermo_a_os()`.
   seeds x both game languages - no word of the old Italian notes.
   Sabotaged by putting one Italian note back: red. Plus the BUTTONS:
   PULSANTI_PER_TUTTO (2026-11-28): one REAL per ghost plus "Nuisance:
-  darkness" and the switch "Ghost above windows: OFF" (no FALSE
+  darkness" and the switch "Ghost above windows: ON" (default is ON since 2026-11-28) (no FALSE
   buttons any more), one for every virus,
   none takes the focus, outside the room a button answers "refused:
   not in the room" (FUORI_STANZA_RISPONDE presses "bambino"), and "-" collapses the panel to the keys while it
@@ -575,13 +579,18 @@ screen coordinates into the room must use `schermo_a_os()`.
   STESSA_PARTENZA_* checks, APPARE / SPARISCE / PICCOLA for the old
   types, the clock checks and the helpers _orologio_giusto,
   _strati_sotto_le_icone, _nomi_veri, _scuri_in were removed with
-  them; the child is made
-  of ASCII characters that CHANGE while he sways (BAMBINO_ASCII),
-  all BLACK (BAMBINO_NERO), DETAILED (hair darker than the face, a
-  dark line at the shirt hem, darker than the torso -
-  BAMBINO_DETTAGLI) and with NO HALO (inside the cells he occupies
-  the wallpaper still shows between the strokes -
-  BAMBINO_SENZA_ALONE); the eyes are white AND dark characters and
+  them. The child is the owner's drawing (2026-11-28,
+  BambinoArte): BAMBINO_NERO (a trouser leg of the drawing, rows 90-108
+  cols 24-40 via punto_arte, is dark on screen), BAMBINO_SENZA_ALONE (the
+  empty shirt area, rows 36-46 cols 35-60, still shows the wallpaper: no
+  dark background), BAMBINO_DISEGNO (>= 100 rows, only " .:-=+*#%@",
+  contains '@') and BAMBINO_DONDOLA (the node transform changes over
+  time and the drawing's four corners stay on screen above the
+  taskbar). BAMBINO_DETTAGLI and BAMBINO_ASCII were removed (they
+  proved the procedural child). Helpers: _si_vede_li samples along
+  the rope column of the drawing (>= 35% of sampled rows differ from
+  the wallpaper); _quanti_scuri / _quanta_carta replace
+  _carta_fra_le_lettere. The eyes are white AND dark characters and
   the pupil follows where they look and hides when they blink
   (OCCHI_REALISTICI) - sabotaged (no recomposing,
   the dark pool back, tone = coverage, a pupil that does not
@@ -602,7 +611,9 @@ screen coordinates into the room must use `schermo_a_os()`.
   ghost plus "Nuisance: darkness", each starts exactly that
   apparition, and "Stop current" removes it (STOP_PULISCE: no
   Apparizione* node left); PANNELLO_FANTASMA_SOPRA (the "Ghost above
-  windows" switch moves the ghost above the windows);
+  windows" switch: the test presses "Ghost above windows: ON" then "OFF" and
+checks it starts TRUE, flips to false and comes back to true; the placement
+loop of the test resets fantasma_sopra_finestre to TRUE afterwards);
   PANNELLO_DICE_PERCHE uses "bambino"; YouAreStupid and the blue screen start
   and stop, a refusal says why (PC threats off), the switch works,
   the Jester peeks and goes away on command, and a REAL click inside

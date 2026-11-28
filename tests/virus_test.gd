@@ -227,17 +227,14 @@ func _prova_apparizioni() -> void:
 				si_vede = _si_vede_li(a)
 				come = "sagoma"
 				if not sopra:
-					# caratteri NERI (proprietario, 19/10), e niente alone: DENTRO le celle delle
-					# lettere, fra un tratto e l'altro, si vede ancora la carta da parati
-					var nere := 0
-					for k in a._celle:
-						if (k[2] as Color).r < 0.2:
-							nere += 1
-					var fra := _carta_fra_le_lettere(a)
-					_check("BAMBINO_NERO", a._celle.size() > 0 and nere == a._celle.size(),
-							"bambino: %d caratteri neri su %d" % [nere, a._celle.size()])
-					_check("BAMBINO_SENZA_ALONE", fra > 0.3,
-							"nelle celle del bambino solo %.0f%% dei pixel e' carta da parati (un alone?)" % (fra * 100.0))
+					# caratteri NERI (proprietario, 19/10): dove il disegno e' pieno (una gamba dei pantaloni)
+					# lo schermo e' scuro; e niente alone: dove il disegno e' vuoto (la camicia,
+					# chiara) si vede la carta da parati, non un fondo scuro dietro
+					var scuri := _quanti_scuri(a, 90.0, 108.0, 24.0, 40.0)
+					var carta := _quanta_carta(a, 36.0, 46.0, 35.0, 60.0)
+					_check("BAMBINO_NERO", scuri > 0.25, "pantaloni del bambino scuri solo al %.0f%%" % (scuri * 100.0))
+					_check("BAMBINO_SENZA_ALONE", carta > 0.5,
+							"nella camicia del bambino solo %.0f%% di carta da parati (un alone?)" % (carta * 100.0))
 			else:
 				si_vede = a._occhi.size() >= 1
 				come = "%d coppie" % a._occhi.size()
@@ -261,7 +258,7 @@ func _prova_apparizioni() -> void:
 					"fantasma '%s': a 4 s %s, a %.0f s %s" % [tipo, str(a4), v.DURATA * 0.8, str(a8)])
 			v.pulisci()
 			await _frame(2)
-	GameManager.fantasma_sopra_finestre = false
+	GameManager.fantasma_sopra_finestre = true          # il valore di partenza
 
 	# il FASTIDIO (il buio): si vede, poi sparisce DEL TUTTO prima di SOGLIA_FALSO
 	var f := Apparizione.new()
@@ -365,40 +362,36 @@ func _prova_apparizioni() -> void:
 			"buio: alfa fra %.2f e %.2f (il solito %.2f), %d cali, al massimo %d in un secondo, salto massimo %.2f"
 			% [alfa_min, alfa_max, solito, inizi.size(), al_secondo, salto])
 
-	# il bambino e' fatto di CARATTERI (proprietario, 19/10: ASCII art) e la griglia, ferma,
-	# cambia mentre lui dondola sotto: non e' un'immagine di testo incollata
+	# il bambino e' il DISEGNO ASCII del proprietario (28/11/2026): solo la rampa " .:-=+*#%@"
+	# (niente cifre ne' lettere: mai una forma di chiave), abbastanza righe da essere dettagliato;
+	# dondola appeso alla corda, e resta tutto dentro lo schermo, sopra la barra
+	var righe: Array = BambinoArte.RIGHE
+	var estranei := ""
+	var colonne := 0
+	for r in righe:
+		colonne = maxi(colonne, (r as String).length())
+		for ch in (r as String):
+			if not " .:-=+*#%@".contains(ch) and not estranei.contains(ch):
+				estranei += ch
+	_check("BAMBINO_DISEGNO", righe.size() >= 100 and estranei == "" and "".join(righe).contains("@"),
+			"il disegno: %d righe, caratteri estranei '%s'" % [righe.size(), estranei])
 	var bb := Apparizione.new()
 	_os.add_child(bb)
 	bb.setup(_os, "bambino", rng)
 	bb.crescita = VirusMortale.DURATA
 	bb.set_process(false)
 	bb.avanza(0.3)
-	var ammessi := Apparizione.ASCII_RAMPA + Apparizione.ASCII_SPARSI + "()"
-	var quanti := bb._celle.size()
-	var prima := ""
-	for k in bb._celle:
-		prima += str(k[1])
-	var solo_ascii := true
-	for k in bb._celle:
-		if not ammessi.contains(str(k[1])):
-			solo_ascii = false
-	for i in range(30):
+	var posa_prima: Transform2D = bb._ascii_nodo.transform
+	var dentro := true
+	var area := Vector2(_os.size.x, _os.size.y - OSDesktop.TASKBAR_H)
+	for i in range(40):
 		bb.avanza(0.1)
-	var dopo := ""
-	for k in bb._celle:
-		dopo += str(k[1])
-	# DETTAGLIATO come gli occhi, non un blocco: i capelli piu' scuri del viso, una linea scura
-	# dove la maglia finisce sui pantaloncini, piu' scura del busto
-	var capelli := Apparizione._in_testa(Vector2(0.0, -Apparizione.TESTA_RY * 0.7))
-	var viso := Apparizione._in_testa(Vector2(0.0, Apparizione.TESTA_RY * 0.6))
-	var orlo := Vector2(0.0, 120.0)
-	var busto := Vector2(0.0, 70.0)
-	_check("BAMBINO_DETTAGLI", bb._tono(capelli) > bb._tono(viso) + 0.12
-			and bb._tono(orlo) > bb._tono(busto) + 0.2 and bb._tono(viso) > 0.0,
-			"toni: capelli %.2f, viso %.2f, orlo della maglia %.2f, busto %.2f" % [bb._tono(capelli),
-			bb._tono(viso), bb._tono(orlo), bb._tono(busto)])
-	_check("BAMBINO_ASCII", quanti >= 60 and solo_ascii and prima != dopo,
-			"bambino: %d caratteri, solo ASCII %s, cambia mentre dondola %s" % [quanti, str(solo_ascii), str(prima != dopo)])
+		for angolo in [Vector2(0, 0), Vector2(colonne, 0), Vector2(0, righe.size()), Vector2(colonne, righe.size())]:
+			var q: Vector2 = bb.punto_arte(angolo.x, angolo.y)
+			if q.x < 0.0 or q.x > area.x or q.y > area.y:
+				dentro = false
+	_check("BAMBINO_DONDOLA", bb._ascii_nodo.transform != posa_prima and dentro,
+			"il bambino: si muove %s, sempre dentro lo schermo %s" % [str(bb._ascii_nodo.transform != posa_prima), str(dentro)])
 	bb.pulisci()
 
 	# gli OCCHI sono occhi veri fatti di caratteri: bianchi (sclera, riflesso) E scuri (pupilla,
@@ -480,42 +473,55 @@ func _prova_apparizioni() -> void:
 		finestra.close()
 	await _frame(2)
 
-# Il bambino si vede DAVVERO nei pixel: lungo il suo asse (il collo e' spostato del nodo)
-# il colore non e' piu' quello della carta da parati. I caratteri sono bianchi e radi, quindi
-# per ogni riga si guarda una STRISCIA larga una cella attorno all'asse, non un pixel solo
-# (una colonna puo' cadere fra due lettere).
+# Il bambino si vede DAVVERO nei pixel: lungo il suo asse (la colonna della corda) il colore
+# non e' piu' quello della carta da parati in buona parte delle righe -- la corda, la testa
+# china e i pantaloni sono scuri, la camicia no. Per ogni riga una striscia di qualche pixel.
 func _si_vede_li(a: Apparizione) -> bool:
 	var img: Image = _player._os_viewport.get_texture().get_image()
 	var base: Color = Win95.C_DESKTOP
-	var x := int(a._bambino.x - Apparizione.NODO.x * Apparizione.SCALA_BAMBINO)
-	var y0 := int(a._bambino.y)
+	var righe: int = BambinoArte.RIGHE.size()
+	var tot := 0
 	var diversi := 0
-	for dy in range(10, 220, 6):
-		for dx in range(-6, 7):
-			var c := img.get_pixel(clampi(x + dx, 0, img.get_width() - 1), clampi(y0 + dy, 0, img.get_height() - 1))
+	for r in range(0, righe, 3):
+		var q: Vector2 = a.punto_arte(a._colonna_corda, r + 0.5)
+		tot += 1
+		for dx in range(-4, 5):
+			var c := img.get_pixel(clampi(int(q.x) + dx, 0, img.get_width() - 1), clampi(int(q.y), 0, img.get_height() - 1))
 			if absf(c.r - base.r) + absf(c.g - base.g) + absf(c.b - base.b) > 0.25:
 				diversi += 1
 				break
-	return diversi >= 12
+	return diversi >= tot * 0.35
 
-# Dentro le celle che il bambino occupa, che frazione dei pixel e' ancora la carta da
-# parati? Le lettere coprono una parte della cella; un alone scuro dietro la porterebbe a 0.
-func _carta_fra_le_lettere(a: Apparizione) -> float:
+# Che frazione dei pixel di un rettangolo del DISEGNO (righe r0..r1, colonne c0..c1) e' piu'
+# SCURA della carta da parati? Quattro punti per carattere: uno solo al centro cadeva spesso
+# nello spazio fra i tratti della lettera.
+func _quanti_scuri(a: Apparizione, r0: float, r1: float, c0: float, c1: float) -> float:
+	var img: Image = _player._os_viewport.get_texture().get_image()
+	var base: float = Win95.C_DESKTOP.get_luminance()
+	var tot := 0
+	var scuri := 0
+	for r in range(int(r0), int(r1)):
+		for c in range(int(c0), int(c1)):
+			for d in [Vector2(0.25, 0.25), Vector2(0.75, 0.25), Vector2(0.25, 0.75), Vector2(0.75, 0.75)]:
+				var q: Vector2 = a.punto_arte(c + d.x, r + d.y)
+				tot += 1
+				if img.get_pixel(clampi(int(q.x), 0, img.get_width() - 1), clampi(int(q.y), 0, img.get_height() - 1)).get_luminance() < base - 0.12:
+					scuri += 1
+	return float(scuri) / maxf(1.0, float(tot))
+
+# Che frazione dei pixel di un rettangolo del DISEGNO e' ancora la carta da parati?
+func _quanta_carta(a: Apparizione, r0: float, r1: float, c0: float, c1: float) -> float:
 	var img: Image = _player._os_viewport.get_texture().get_image()
 	var base: Color = Win95.C_DESKTOP
 	var tot := 0
 	var carta := 0
-	for k in a._celle:
-		var pos: Vector2 = k[0]
-		var cella := Rect2(pos.x, pos.y - a._cella.y * 0.8, a._cella.x, a._cella.y)
-		for y in range(int(cella.position.y), int(cella.end.y)):
-			for x in range(int(cella.position.x), int(cella.end.x)):
-				if x < 0 or y < 0 or x >= img.get_width() or y >= img.get_height():
-					continue
-				var c := img.get_pixel(x, y)
-				tot += 1
-				if absf(c.r - base.r) + absf(c.g - base.g) + absf(c.b - base.b) < 0.06:
-					carta += 1
+	for r in range(int(r0), int(r1)):
+		for c in range(int(c0), int(c1)):
+			var q: Vector2 = a.punto_arte(c + 0.5, r + 0.5)
+			tot += 1
+			var k := img.get_pixel(clampi(int(q.x), 0, img.get_width() - 1), clampi(int(q.y), 0, img.get_height() - 1))
+			if absf(k.r - base.r) + absf(k.g - base.g) + absf(k.b - base.b) < 0.08:
+				carta += 1
 	return float(carta) / maxf(1.0, float(tot))
 
 # La luminanza di alcuni punti dello schermo del PC (nome -> valore).
@@ -905,10 +911,12 @@ func _prova_pannello() -> void:
 			"con F8 spento: evento '%s', esito '%s'" % [_vd.in_corso(), p._esito.text])
 	p.pulsante("PC threats: OFF").pressed.emit()
 	_check("PANNELLO_INTERRUTTORE", GameManager.pc_threats_enabled, "il pulsante non riaccende le minacce del PC")
-	p.pulsante("Ghost above windows: OFF").pressed.emit()
-	var sopra_acceso: bool = GameManager.fantasma_sopra_finestre
+	# di partenza SOPRA le finestre (proprietario, 28/11/2026); l'interruttore lo cambia e lo rimette
+	var sopra_prima: bool = GameManager.fantasma_sopra_finestre
 	p.pulsante("Ghost above windows: ON").pressed.emit()
-	_check("PANNELLO_FANTASMA_SOPRA", sopra_acceso and not GameManager.fantasma_sopra_finestre,
+	var sopra_dopo: bool = GameManager.fantasma_sopra_finestre
+	p.pulsante("Ghost above windows: OFF").pressed.emit()
+	_check("PANNELLO_FANTASMA_SOPRA", sopra_prima and not sopra_dopo and GameManager.fantasma_sopra_finestre,
 			"l'interruttore 'Ghost above windows' non cambia GameManager.fantasma_sopra_finestre")
 
 	# il Jester a comando (il test lo tiene fermo: lo si rimette in attesa solo qui)

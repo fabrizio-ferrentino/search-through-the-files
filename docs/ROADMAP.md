@@ -180,7 +180,7 @@ Threat *inside* the machine + atmosphere. Viruses per GDD §7.2.
   spegnere altrimenti muori"): the ghost has no false alarms; blood, shaking windows and the
   wrong clock were deleted ("cancellali tutti lascia solo il buio"); only the darkness stays,
   as a brief harmless **nuisance** every 3-5 min (the old false alarms, renamed); a dev switch
-  puts the ghost above the windows instead of on the wallpaper (default wallpaper).
+  puts the ghost on the wallpaper instead of above the windows (default: above the windows, owner "fallo sopra le finestre").
   - [x] **Ghost rework (2026-11-28).** Done, see above and `docs/code/THREATS.md`.
 - [x] **"YouAreStupid" virus.** (2026-10-18, `virus_stupido.gd`) A burst of bouncing
   smiley windows that multiply when closed, capped (9 open, 16 in all) so it always ends.
