@@ -396,6 +396,32 @@ func _invariante(pagina: String, raw: String, anc: Dictionary, visibile: bool) -
 			_fails.append("reso_" + etichetta)
 			print("FAIL  reso_%s -- a schermo non arriva il testo (aggiunto: '%s')"
 					% [etichetta, aggiunto.substr(0, 60)])
+		elif tipo == WA.RIGA or tipo == WA.CODA_PARAGRAFO or tipo == WA.CODA_CELLA:
+			# la frase ha la famiglia e il corpo del testo vicino: in coda, del testo che chiude;
+			# su una riga a se', della prosa sopra (o sotto, se sopra c'e' solo un titolo). Un
+			# corpo diverso la faceva notare a colpo d'occhio (proprietario, 30/11/2026)
+			var at := con.find(reso)
+			var fine := at + reso.length()
+			var vero := "?"
+			var atteso := _stile_di([])
+			var dopo := ""
+			for e in _testo_stili(con):   # [primo, ultimo carattere, stile] di ogni tratto
+				var prosa: bool = tipo != WA.RIGA or _px(str(e[2])) < 18   # i titoli non contano
+				if int(e[0]) <= at and at <= int(e[1]):
+					vero = str(e[2])
+					if int(e[0]) < at and prosa:   # nello stesso tratto c'e' gia' testo prima
+						atteso = vero
+						dopo = "no"
+				elif int(e[1]) < at and prosa:
+					atteso = str(e[2])
+					dopo = "no"
+				elif int(e[0]) >= fine and prosa and dopo == "":
+					dopo = str(e[2])
+			if tipo == WA.RIGA and dopo != "" and dopo != "no":
+				atteso = dopo
+			if vero != atteso:
+				_fails.append("stile_" + etichetta)
+				print("FAIL  stile_%s -- la frase e' in '%s', il testo attorno in '%s'" % [etichetta, vero, atteso])
 	else:
 		if str(r["html"]).find(CHIAVE) < 0:
 			_fails.append("sorgente_" + etichetta)
@@ -404,6 +430,70 @@ func _invariante(pagina: String, raw: String, anc: Dictionary, visibile: bool) -
 			_fails.append("visibile_" + etichetta)
 			print("FAIL  visibile_%s -- a schermo compare '%s'"
 					% [etichetta, aggiunto.substr(0, 60)])
+
+# Ogni tratto di testo fra due tag del BBCode: [primo, ultimo carattere non vuoto, stile].
+# Le etichette dei controlli dei moduli (corpo 14, il font del controllo e non della
+# pagina) non contano.
+func _testo_stili(bb: String) -> Array:
+	var out: Array = []
+	var pila: Array = []
+	var i := 0
+	while i < bb.length():
+		if bb[i] == "[":
+			var j := bb.find("]", i)
+			if j < 0:
+				break
+			var t := bb.substr(i + 1, j - i - 1)
+			var nome := t.trim_prefix("/").get_slice("=", 0).get_slice(" ", 0)
+			if nome == "font" or nome == "font_size" or nome == "code":
+				if t.begins_with("/"):
+					for k in range(pila.size() - 1, -1, -1):
+						if str(pila[k]).get_slice("=", 0) == nome:
+							pila.remove_at(k)
+							break
+				else:
+					pila.append(t)
+			i = j + 1
+			if nome == "img" and not t.begins_with("/"):   # dentro [img] c'e' il percorso, non testo
+				var f := bb.find("[/img]", i)
+				i = (f + 6) if f >= 0 else bb.length()
+			continue
+		var k := bb.find("[", i)
+		if k < 0:
+			k = bb.length()
+		var tratto := bb.substr(i, k - i)
+		var pulito := tratto.strip_edges()
+		if pulito != "":
+			var st := _stile_di(pila)
+			if _px(st) != 14:
+				var primo := i + tratto.length() - tratto.strip_edges(true, false).length()
+				out.append([primo, primo + pulito.length() - 1, st])
+		i = k
+	return out
+
+# Famiglia, corpo e mono di una pila di tag. Grassetto e corsivo non contano (sono file
+# diversi della stessa famiglia); Arimo e 16 px sono il font e il corpo di base del browser.
+func _stile_di(pila: Array) -> String:
+	var f := ""
+	var s := ""
+	var c := false
+	for t in pila:
+		var nome := str(t).get_slice("=", 0)
+		if nome == "font":
+			f = str(t).get_file().get_slice("-", 0)
+		elif nome == "font_size":
+			s = str(t)
+		else:
+			c = true
+	if f == "Arimo":
+		f = ""
+	if s == "font_size=16":
+		s = ""
+	return "%s %s%s" % [f, s, " code" if c else ""]
+
+func _px(stile: String) -> int:
+	var s := stile.get_slice("font_size=", 1)
+	return s.to_int() if stile.find("font_size=") >= 0 else 16
 
 # Prefisso e suffisso in comune via, resta [cio' che c'e' solo in a, solo in b].
 func _differenza(a: String, b: String) -> Array:

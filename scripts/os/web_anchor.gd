@@ -322,14 +322,16 @@ static func inserisci(src: String, anc: Dictionary, testo: String, chiave: Strin
 static func _pezzo(src: String, anc: Dictionary, testo: String, chiave: String) -> String:
 	match str(anc["tipo"]):
 		RIGA:
-			return "\n<p><font face=\"Arial\" size=\"2\">" + testo + "</font></p>\n"
+			return "\n<p>" + _con_font(_font_riga(src, int(anc["pos"])), testo) + "</p>\n"
 		IN_FRASE:
 			# in mezzo a una frase va SOLO la chiave nuda ("...il cielo e' 3-A87G blu"),
 			# senza tag: eredita font e colore del testo attorno, quindi e' sempre
 			# leggibile, anche dentro una cella scura
 			return chiave + " "
 		CODA_PARAGRAFO, CODA_CELLA:
-			return " " + testo
+			# il testo del paragrafo di solito chiude il suo <font> prima di </p>: senza
+			# riaprirlo la frase uscirebbe col corpo di base, piu' grande del resto
+			return " " + _con_font(_font_coda(src, int(anc["pos"])), testo)
 		VOCE_ELENCO:
 			var f := _font_voce(src, int(anc.get("lista", 0)))
 			if f == "":
@@ -359,9 +361,9 @@ static func _ripiego(src: String, testo: String, visibile: bool) -> Dictionary:
 	if testo == "":
 		return {"html": src, "tipo": RIPIEGO, "nota": "no key", "pos": -1,
 				"inserito": "", "reso": ""}
-	var pezzo := ("\n<p><font face=\"Arial\" size=\"2\">" + testo + "</font></p>\n") if visibile \
-			else ("\n<!-- " + _commento_sicuro(testo) + " -->\n")
 	var pos := src.findn("</body>")
+	var pezzo := ("\n<p>" + _con_font(_font_riga(src, pos if pos >= 0 else src.length()), testo) + "</p>\n") \
+			if visibile else ("\n<!-- " + _commento_sicuro(testo) + " -->\n")
 	var html := (src.substr(0, pos) + pezzo + src.substr(pos)) if pos >= 0 else (src + pezzo)
 	return {"html": html, "tipo": RIPIEGO, "nota": "at the bottom (no anchor found)",
 			"pos": pos, "inserito": pezzo, "reso": testo if visibile else ""}
@@ -409,6 +411,116 @@ static func _font_voce(src: String, da: int) -> String:
 	var tag := src.substr(gt + 1, fgt - gt)
 	var re := RegEx.create_from_string(r'\s*color="[^"]*"')
 	return re.sub(tag, "", true)
+
+# ---- il font della frase: lo stesso del testo della pagina (prima era fisso Arial 2,
+# e su una pagina in Times o in corpo 3 la chiave saltava all'occhio) ----
+
+# Il testo avvolto nel <font> dato ("" = nessun tag: eredita quello attorno).
+static func _con_font(f: String, testo: String) -> String:
+	return testo if f == "" else f + testo + "</font>"
+
+# I <font> del corpo pagina attorno a "fino": la pila aperta al punto ("pila"), quella
+# dell'ultimo testo prima del punto ("ultimo"), quella dell'ultimo testo di PROSA prima del
+# punto ("prosa") e, se "avanti", del primo testo di prosa dopo ("dopo"). Prosa = non un
+# titolo (<h1>-<h4>, corpo >= FONT_TITOLO) e non l'etichetta di un controllo. null = nessuno.
+static func _font_fino(src: String, fino: int, avanti := false) -> Dictionary:
+	var pila: Array = []
+	var out := {"ultimo": null, "prosa": null, "dopo": null}
+	var riparo := 0
+	var fine: int = src.length() if avanti else mini(fino, src.length())
+	var i := maxi(0, src.findn("<body"))
+	while i < fine:
+		if src[i] != "<":
+			var lt := src.find("<", i)
+			if lt < 0 or lt > fine:
+				lt = fine
+			if i < fino and lt > fino:
+				lt = fino
+			if src.substr(i, lt - i).strip_edges() != "":
+				var sz := str(_stile_pila(pila)["size"]).strip_edges()
+				var prosa: bool = riparo == 0 and not (sz.is_valid_int() and sz.to_int() >= FONT_TITOLO)
+				if i < fino:
+					out["ultimo"] = pila.duplicate()
+					if prosa:
+						out["prosa"] = pila.duplicate()
+				elif prosa:
+					out["dopo"] = pila.duplicate()
+					break
+			i = lt
+			continue
+		if src.substr(i, 4) == "<!--":
+			var c := src.find("-->", i)
+			i = (c + 3) if c >= 0 else fine
+			continue
+		var gt := src.find(">", i)
+		if gt < 0:
+			break
+		var tag := src.substr(i + 1, gt - i - 1)
+		var nm := HtmlBB._tagname(tag).to_lower()
+		if nm in ["h1", "h2", "h3", "h4", "select", "textarea", "button"]:
+			riparo = maxi(0, riparo - 1) if tag.strip_edges().begins_with("/") else riparo + 1
+		if nm == "pre":
+			# un <pre> si vede in Courier (HtmlBB lo fa [code]): conta come un <font> Courier
+			if tag.strip_edges().begins_with("/"):
+				for k in range(pila.size() - 1, -1, -1):
+					if pila[k].has("pre"):
+						pila.remove_at(k)
+						break
+			else:
+				pila.append({"face": "Courier New", "size": "", "color": "", "pre": true})
+		if nm == "font":
+			if tag.strip_edges().begins_with("/"):
+				if not pila.is_empty():
+					pila.pop_back()
+			else:
+				pila.append({"face": HtmlBB._attr(tag, "face"), "size": HtmlBB._attr(tag, "size"),
+						"color": HtmlBB._attr(tag, "color")})
+		i = gt + 1
+	out["pila"] = pila
+	return out
+
+# Gli attributi effettivi di una pila di <font> (quello piu' interno vince).
+static func _stile_pila(pila: Array) -> Dictionary:
+	var st := {"face": "", "size": "", "color": ""}
+	for f in pila:
+		for a in st:
+			if str(f[a]) != "":
+				st[a] = f[a]
+	return st
+
+static func _tag_font(st: Dictionary, con_colore: bool) -> String:
+	var t := ""
+	if str(st["face"]) != "":
+		t += " face=\"%s\"" % st["face"]
+	if str(st["size"]) != "":
+		t += " size=\"%s\"" % st["size"]
+	if con_colore and str(st["color"]) != "":
+		t += " color=\"%s\"" % st["color"]
+	return "" if t == "" else "<font" + t + ">"
+
+# Per una riga nuova fra due blocchi (dove nessun <font> e' aperto): il font della prosa
+# appena sopra, come farebbe chi aggiunge una riga li'; se sopra c'e' solo un titolo, quello
+# della prosa appena sotto. ("Il font piu' usato della pagina" non andava: sotto un piede
+# di pagina in corpo 1 la chiave usciva piu' grande delle righe vicine.)
+static func _font_riga(src: String, pos: int) -> String:
+	var s := _font_fino(src, pos, true)
+	var t = s["prosa"] if s["prosa"] != null else s["dopo"]
+	return "" if t == null else _tag_font(_stile_pila(t), true)
+
+# Il font (con il colore) del testo che precede il punto, se al punto e' gia' stato chiuso:
+# per una frase attaccata in coda a un paragrafo o a una cella.
+static func _font_coda(src: String, pos: int) -> String:
+	var s := _font_fino(src, pos)
+	var p: Array = s["pila"]
+	if s["ultimo"] == null:
+		return ""
+	var t: Array = s["ultimo"]
+	if t.size() <= p.size():
+		return ""
+	for k in range(p.size()):
+		if p[k] != t[k]:
+			return ""
+	return _tag_font(_stile_pila(t.slice(p.size())), true)
 
 # Un commento non deve poter troncare se stesso ne' sfasare chi cerca il primo ">"
 # (HtmlBB e il "visualizza sorgente" lo fanno): "-->" e le angolari via.

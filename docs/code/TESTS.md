@@ -162,6 +162,14 @@ screen coordinates into the room must use `schermo_a_os()`.
   lines, so the reformat changes nothing the player sees. Since 2026-11-20 it also writes, per page,
   "ANCORE visibili/sorgente": the `WebAnchor.ancore()` spot counts per type (used to prove
   `sito.py dialetti` changed no spot: BBCode and counts identical before/after),
+- html_bb_test.gd, 2026-11-30: new check `stile_<page>/<type>@<pos>` inside `_invariante`, for every
+  RIGA / CODA_PARAGRAFO / CODA_CELLA anchor of every page. Measured on the COMPILED BBCode
+  (independent of web_anchor): the phrase must have the same font family and size (bold/italic
+  variants ignored; Arimo and 16 px = browser base) as the text before it (CODA) or the nearest prose
+  above/below (RIGA; text from 18 px up = heading). Helpers `_testo_stili` (text runs with style;
+  skips [img] content, a file path, and form-control labels at 14 px), `_stile_di`, `_px`. Sabotage:
+  with the old code (Arial 2 fixed, coda without font) it fails 3558 times. The test now takes about
+  8 minutes (it was faster). web_key_inject also passes.
 - html_bb_test.gd, 2026-11-20: the old check `senza_commenti_<page>` (no `<!--` in a page, "the
   scanner assumes no comments") is replaced by `ancore_fuori_dai_commenti_<page>`: no key spot may
   fall inside an existing comment (WebAnchor already skips comments). Why: the source dialects

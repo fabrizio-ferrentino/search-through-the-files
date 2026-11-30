@@ -678,6 +678,22 @@ lets the tests check every spot of every page.
 2026-10-23: marquee and blink are containers AND MOBILI (in_mobile counter): no rendered key
 spot is offered inside text that moves or blinks (the player could not read it).
 Tests: html_bb_test.gd + web_key_inject.tscn.
+2026-11-30, the key must look like the page text (owner: "quando la chiave è visibile nella pagina
+si nota troppo facilmente perchè non ha la stessa grandezza del resto del testo. è un bug dovrebbe
+avere lo stesso font, grandezza, ecc."). Before: a RIGA anchor and the visible RIPIEGO were
+hardcoded `<p><font face="Arial" size="2">`, and CODA_PARAGRAFO / CODA_CELLA appended " " + phrase
+usually AFTER the text's `</font>`, so the phrase came out in the browser base font (sans 16 px,
+size 3), bigger than the page. Now RIGA / RIPIEGO use `_font_riga(src, pos)`: face, size and colour
+of the nearest PROSE text above (a heading <h1>-<h4>, a font size >= FONT_TITOLO or a form control
+label does not count), or of the first prose below if above there is only a heading. A `<pre>`
+counts as Courier text (HtmlBB renders it as [code]), so a line under a listing is Courier.
+CODA_* use `_font_coda(src, pos)`: if the text before the point closed its `<font>`s, they are
+reopened (face, size, colour) around the phrase. Helpers: `_con_font`, `_font_fino` (scans the
+<font>/<pre> stack: "pila" at the point, "ultimo" text, "prosa" before, "dopo" after),
+`_stile_pila`, `_tag_font`. IN_FRASE (bare key inheriting) and VOCE_ELENCO (`_font_voce`) are
+unchanged. Bold/italic are NOT copied (a phrase after an italic sentence is regular, as a person
+would write it). History, so it does not come back: "the most used font of the page" was tried and
+rejected, under a size-1 footer the key came out bigger than the lines around it.
 
 ### `web/`
 
