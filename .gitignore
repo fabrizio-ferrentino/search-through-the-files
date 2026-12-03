@@ -2,10 +2,8 @@
 .godot/
 /android/
 
-# Asset che restano solo in locale: le foto del puzzle (personali) e il modello
-# provvisorio del Jester (scaricato, di un autore esterno). Il gioco li usa dal disco;
+# Asset che restano solo in locale:
 # senza le foto, chi clona il repo ha le foto procedurali di ripiego.
-/assets/textures/photos/
 /assets/textures/3d/jester/
 
 # Impostazioni locali di Claude Code (permessi di questa macchina)
